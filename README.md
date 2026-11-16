@@ -44,6 +44,7 @@ The app targets a practical workflow: capture what was sold or what prices apply
 - **Voice + AI:** Speech-to-text and Groq-powered parsing for batch product entry (optional)
 - **PDF export:** Preview, adjust font size, and print/share lists
 - **Thermal printing:** Bluetooth/USB receipt printing with live preview
+- **List sharing:** Send a list as a file (WhatsApp, Bluetooth, Drive…) and import it on another device; the commerce and its product codes are created automatically when missing
 - **Material 3 UI:** Light/dark theme with a minimal, mobile-first layout
 
 ---

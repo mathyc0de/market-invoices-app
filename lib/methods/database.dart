@@ -276,6 +276,41 @@ class DBManager {
   }
 
 
+  Future<Commerce?> getCommerceById(int commerceId) async {
+    final rows = await db.query(
+      "commerces",
+      where: "commerce_id = ?",
+      whereArgs: [commerceId],
+      limit: 1,
+    );
+    if (rows.isEmpty) return null;
+    final row = rows.first;
+    return Commerce(
+      id: row['commerce_id'] as int,
+      name: row['name'] as String,
+      type: row['type'] as String,
+      useProductId: (row['use_product_id'] as int?) == 1,
+    );
+  }
+
+  Future<Tables?> getTableById(int tableId) async {
+    final rows = await db.query(
+      "tables",
+      where: "table_id = ?",
+      whereArgs: [tableId],
+      limit: 1,
+    );
+    if (rows.isEmpty) return null;
+    final row = rows.first;
+    return Tables(
+      id: row['table_id'] as int,
+      commerceId: row['commerce_id'] as int,
+      name: row['name'] as String,
+      date: row['date'] as String,
+      timestamp: row['timestamp'] as int?,
+    );
+  }
+
   Future<List<Tables>> getTables(int commerceId) async {
     final List<Map<String, Object?>> tables = await db.query("tables", where: "commerce_id = $commerceId", orderBy: "table_id ASC");
     if (tables.isEmpty) return [];

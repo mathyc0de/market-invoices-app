@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_speed_dial/flutter_speed_dial.dart';
+import 'package:market_invoices_app/config/list_limits.dart';
 import 'package:market_invoices_app/methods/printer.dart';
 import 'package:market_invoices_app/methods/database.dart';
 import 'package:market_invoices_app/methods/str_manipulation.dart';
 import 'package:market_invoices_app/widgets/buttons.dart';
+import 'package:market_invoices_app/widgets/list_transfer_ui.dart';
 import 'package:market_invoices_app/widgets/loadscreen.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 
-const int maxProducts = 228;
+const int maxProducts = maxPriceListItems;
 
 String unitaryCheck(bool boolean) {
   if (boolean) return "kg";
@@ -199,6 +201,14 @@ class _StateProductsPage extends State<ProductsPage> {
               label: 'Copiar dados',
               child: const Icon(Icons.copy_outlined),
               onTap: rawCopy,
+            ),
+            SpeedDialChild(
+              label: 'Compartilhar lista',
+              child: const Icon(Icons.share_outlined),
+              onTap: () => shareListFile(
+                widget.id,
+                scaffoldMessengerKey.currentState!,
+              ),
             ),
           ],
         ),

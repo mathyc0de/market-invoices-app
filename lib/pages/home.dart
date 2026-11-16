@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_speed_dial/flutter_speed_dial.dart';
 import 'package:market_invoices_app/methods/database.dart';
+import 'package:market_invoices_app/methods/incoming_list_channel.dart';
+import 'package:market_invoices_app/methods/list_transfer.dart'
+    show ListImportResult;
 import 'package:market_invoices_app/pages/commerce_page.dart';
 import 'package:market_invoices_app/widgets/buttons.dart';
+import 'package:market_invoices_app/widgets/list_transfer_ui.dart';
 import 'package:market_invoices_app/widgets/loadscreen.dart';
 
 class HomePage extends StatefulWidget {
@@ -25,14 +29,60 @@ class _HomePageState extends State<HomePage> {
       updateDisplaiedCommerces(_navBarIndex);
       _built = true;
       setState(() {});
+      WidgetsBinding.instance.addPostFrameCallback((_) => _listenForSharedFiles());
     });
     super.initState();
+  }
+
+  @override
+  void dispose() {
+    IncomingListChannel.setHandler(null);
+    super.dispose();
   }
 
   Future<void> getData() async {
     commerces = await db.getCommerces();
     updateDisplaiedCommerces(_navBarIndex);
     setState(() {});
+  }
+
+  /// Handles list files opened in / shared to the app from other apps, both
+  /// the one that launched the app and those received while it runs.
+  Future<void> _listenForSharedFiles() async {
+    if (!mounted) return;
+    IncomingListChannel.setHandler(_handleSharedFile);
+    final initialFile = await IncomingListChannel.takeInitialFile();
+    if (initialFile != null) await _handleSharedFile(initialFile);
+  }
+
+  Future<void> _handleSharedFile(IncomingListFile file) async {
+    if (!mounted) return;
+    if (file.error != null) {
+      await showListImportError(context, file.error!);
+      return;
+    }
+    final result = await importListFromContent(context, file.content!);
+    if (result != null) await _showImportedList(result);
+  }
+
+  Future<void> importListFile() async {
+    final result = await pickAndImportListFile(context);
+    if (result != null) await _showImportedList(result);
+  }
+
+  /// Opens the commerce that received an imported list.
+  Future<void> _showImportedList(ListImportResult result) async {
+    _editorMode = false;
+    await getData();
+    if (!mounted) return;
+    updateDisplaiedCommerces(result.commerce.type == "vendas" ? 0 : 1);
+    final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    navigator.popUntil((route) => route.isFirst);
+    navigator.push(MaterialPageRoute(
+      builder: (context) => CommercePage(commerce: result.commerce),
+    ));
+    messenger.showSnackBar(SnackBar(content: Text(importSummary(result))));
   }
 
   Future<void> addCommerce(BuildContext context) async {
@@ -103,6 +153,13 @@ class _HomePageState extends State<HomePage> {
             backgroundColor: colorScheme.secondaryContainer,
             foregroundColor: colorScheme.onSecondaryContainer,
             onTap: () => addCommerce(context),
+          ),
+          SpeedDialChild(
+            child: const Icon(Icons.file_open_outlined),
+            label: 'Importar lista',
+            backgroundColor: colorScheme.tertiaryContainer,
+            foregroundColor: colorScheme.onTertiaryContainer,
+            onTap: importListFile,
           ),
           SpeedDialChild(
             child: const Icon(Icons.delete_outline),

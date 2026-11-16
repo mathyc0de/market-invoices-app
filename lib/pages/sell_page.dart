@@ -1,16 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_speed_dial/flutter_speed_dial.dart';
+import 'package:market_invoices_app/config/list_limits.dart';
 import 'package:market_invoices_app/methods/printer.dart';
 import 'package:market_invoices_app/pages/thermal_print_page.dart';
 import 'package:market_invoices_app/methods/database.dart';
 import 'package:market_invoices_app/methods/str_manipulation.dart';
 import 'package:market_invoices_app/widgets/buttons.dart';
 import 'package:market_invoices_app/widgets/dialogs.dart' show AddManyDialog;
+import 'package:market_invoices_app/widgets/list_transfer_ui.dart';
 import 'package:market_invoices_app/widgets/loadscreen.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:market_invoices_app/widgets/speech2text.dart';
 
-const int maxProducts = 57;
+const int maxProducts = maxSellListItems;
 
 String unitaryCheck(bool boolean) {
   if (boolean) return "kg";
@@ -223,6 +225,14 @@ class _StateProductsPageWithWeight extends State<ProductsPageWithWeight> {
               label: 'Imprimir tabela',
               child: const Icon(Icons.print_outlined),
               onTap: printTable,
+            ),
+            SpeedDialChild(
+              label: 'Compartilhar lista',
+              child: const Icon(Icons.share_outlined),
+              onTap: () => shareListFile(
+                widget.id,
+                scaffoldMessengerKey.currentState!,
+              ),
             ),
           ],
         ),
